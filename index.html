@@ -809,30 +809,58 @@ document.querySelectorAll(".btn-magnetic, .btn-cmd, .btn-sound").forEach(btn=>{
   btn.addEventListener("click", ()=>{ btn.style.transform="scale(.94)"; setTimeout(()=>btn.style.transform="",120); Sound.click(); });
 });
 
-/* ═══ COUNT-UP ═══ */
+/* ═══ COUNT-UP (fixed) ═══ */
+function formatID(n){ return n.toLocaleString("id-ID"); }
 function finalizeCountUp(el){
   const target = parseInt(el.dataset.target,10);
-  if (!isNaN(target)) el.textContent = target.toLocaleString("id-ID");
+  if (!isNaN(target)) el.textContent = formatID(target);
 }
 function animateCountUp(el){
   const target = parseInt(el.dataset.target,10);
   if (isNaN(target)) return;
+  el.textContent = formatID(target); // fallback langsung — tidak pernah stuck di "0"
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   let t0 = null;
+  const duration = 1400;
   function tick(t){
     if(!t0) t0 = t;
-    const p = Math.min((t-t0)/1400, 1);
-    el.textContent = Math.floor(target * (1-Math.pow(1-p,3))).toLocaleString("id-ID");
-    if (p<1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString("id-ID");
+    const p = Math.min((t-t0)/duration, 1);
+    el.textContent = formatID(Math.floor(target * (1-Math.pow(1-p,3))));
+    if (p<1) requestAnimationFrame(tick); else el.textContent = formatID(target);
   }
   requestAnimationFrame(tick);
 }
 function initCountUp(){
-  document.querySelectorAll(".count-up").forEach(el=>{
-    finalizeCountUp(el); // tulis angka final langsung — "0" tidak pernah menggantung
-    try { animateCountUp(el); } catch(e){ finalizeCountUp(el); }
-  });
+  const els = document.querySelectorAll(".count-up");
+  if (!els.length) return;
+  els.forEach(el=> finalizeCountUp(el)); // tulis nilai akhir segera sebagai fallback
+  if ("IntersectionObserver" in window){
+    const cntObs = new IntersectionObserver((entries, observer)=>{
+      entries.forEach(entry=>{
+        if (entry.isIntersecting){
+          animateCountUp(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.1, rootMargin:"0px 0px -40px 0px"});
+    els.forEach(el=> cntObs.observe(el));
+  } else {
+    els.forEach(el=> animateCountUp(el));
+  }
 }
-initCountUp();
+// Tunggu boot overlay hilang sebelum inisialisasi counter
+(function waitForBootThenCount(){
+  if (!document.body.classList.contains("booting")){
+    setTimeout(initCountUp, 120); return;
+  }
+  const mo = new MutationObserver(()=>{
+    if (!document.body.classList.contains("booting")){
+      mo.disconnect();
+      setTimeout(initCountUp, 120);
+    }
+  });
+  mo.observe(document.body, {attributes:true, attributeFilter:["class"]});
+})();
 
 /* ═══ SCROLL REVEAL ═══ */
 const io = new IntersectionObserver(entries=>{
