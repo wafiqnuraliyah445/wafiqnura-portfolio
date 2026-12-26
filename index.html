@@ -356,7 +356,7 @@ footer b{color:var(--cyan)}
         <div class="b-label" style="margin-bottom:12px">Sertifikasi & Pelatihan</div>
         <div class="certs">
           <div class="cert-item">IT Bootcamp — AI for Future Solutions (KNIME) · Juni 2026</div>
-          <div class="cert-item">Certificate of Skill — Microsoft Excel Basic · November 2025</div>
+          <div class="cert-item">Microsoft Excel — Intermediate to Advanced (self-taught, applied) · Pivot Table, VLOOKUP, dashboard multi-site</div>
           <div class="cert-item">Mastering Complete ServiceNow Administration · November 2025</div>
         </div>
       </div>
@@ -515,7 +515,7 @@ footer b{color:var(--cyan)}
       <div class="exp-body">
         <div class="exp-role">General Affairs &amp; Project Administration</div>
         <div class="exp-company">PT Kautsar Jaya Pertama</div>
-        <div class="exp-desc">Mengelola dokumentasi 3 proyek FTTH/FTTB secara paralel untuk 3 ISP nasional — semua dokumen disusun berjalan (concurrent) selama instalasi berlangsung, bukan setelah proyek selesai, sehingga paket ATP siap diserahkan dalam ±30 hari sejak pekerjaan lapangan closing. Menyiapkan dan memverifikasi CW ATP, Full OPM, RFS, APD/ABD, DRM, dan BAST untuk 46+ work order di 7 area operasional dengan cakupan 14.000+ homepass. Mengarsipkan 1.500+ file evidence (OTDR, OPM, foto lapangan) di SharePoint dengan penamaan terstandar — file tertemu dalam hitungan menit saat audit. Menyusun laporan status mingguan berbasis Pivot Excel yang dipakai manajer proyek untuk memantau progress multi-site sekaligus, serta berkoordinasi harian dengan ISP, subkontraktor, manajemen gedung, dan tim lapangan.</div>
+        <div class="exp-desc">Terlibat sejak fase awal proyek — memproses permit/izin akses gedung dan tiang serta mendampingi survei lapangan dan Design Review Meeting (DRM) — sehingga alur dokumen saya pahami dari hulu hingga acceptance ISP. Mengelola dokumentasi 3 proyek FTTH/FTTB secara paralel untuk 3 ISP nasional — semua dokumen disusun berjalan (concurrent) selama instalasi berlangsung, bukan setelah proyek selesai, sehingga paket ATP siap diserahkan dalam ±30 hari sejak pekerjaan lapangan closing. Menyiapkan dan memverifikasi CW ATP, Full OPM, RFS, APD/ABD, DRM, dan BAST untuk 46+ work order di 7 area operasional dengan cakupan 14.000+ homepass. Mengarsipkan 1.500+ file evidence (OTDR, OPM, foto lapangan) di SharePoint dengan penamaan terstandar — file tertemu dalam hitungan menit saat audit. Menyusun laporan status mingguan berbasis Pivot Excel yang dipakai manajer proyek untuk memantau progress multi-site sekaligus, serta berkoordinasi harian dengan ISP, subkontraktor, manajemen gedung, dan tim lapangan.</div>
       </div>
     </div>
     <div class="exp-item reveal" style="transition-delay:.1s">
@@ -810,19 +810,26 @@ document.querySelectorAll(".btn-magnetic, .btn-cmd, .btn-sound").forEach(btn=>{
 });
 
 /* ═══ COUNT-UP ═══ */
+function finalizeCountUp(el){
+  const target = parseInt(el.dataset.target,10);
+  if (!isNaN(target)) el.textContent = target.toLocaleString("id-ID");
+}
+function animateCountUp(el){
+  const target = parseInt(el.dataset.target,10);
+  if (isNaN(target)) return;
+  let t0 = null;
+  function tick(t){
+    if(!t0) t0 = t;
+    const p = Math.min((t-t0)/1400, 1);
+    el.textContent = Math.floor(target * (1-Math.pow(1-p,3))).toLocaleString("id-ID");
+    if (p<1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString("id-ID");
+  }
+  requestAnimationFrame(tick);
+}
 function initCountUp(){
-  const targets = document.querySelectorAll(".count-up");
-  targets.forEach(el=>{
-    const target = parseInt(el.dataset.target,10);
-    const suffix = el.parentElement.querySelector("span");
-    let t0 = null;
-    function tick(t){
-      if(!t0) t0 = t;
-      const p = Math.min((t-t0)/1400, 1);
-      el.textContent = Math.floor(target * (1-Math.pow(1-p,3))).toLocaleString("id-ID");
-      if (p<1) requestAnimationFrame(tick); else el.textContent = target.toLocaleString("id-ID");
-    }
-    requestAnimationFrame(tick);
+  document.querySelectorAll(".count-up").forEach(el=>{
+    finalizeCountUp(el); // tulis angka final langsung — "0" tidak pernah menggantung
+    try { animateCountUp(el); } catch(e){ finalizeCountUp(el); }
   });
 }
 initCountUp();
@@ -1280,8 +1287,9 @@ document.getElementById("cv-dl").addEventListener("click", function(e){
     "  · Invoice bulanan & dokumen serah terima tanpa backlog","",
     "PROYEK TERKAIT",
     ...PROJECTS.map(p=>`  · ${p.name} (${p.city}) — ${p.hp}, ${p.towers}, ${p.doc}`),"",
-    "SERTIFIKASI",
-    "  · IT Bootcamp AI (KNIME) 2026 · MS Excel Basic 2025 · ServiceNow Admin 2025"
+    "SERTIFIKASI & KOMPETENSI",
+    "  · Microsoft Excel — Intermediate to Advanced (self-taught, applied): Pivot, VLOOKUP, dashboard",
+    "  · IT Bootcamp AI (KNIME) 2026 · ServiceNow Admin 2025"
   ].join("\n");
   const blob = new Blob([txt], {type:"text/plain"});
   const a = document.createElement("a");
